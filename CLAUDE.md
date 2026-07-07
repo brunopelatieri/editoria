@@ -71,11 +71,10 @@ parâmetro, nunca agente separado.
 
 ## Deploy
 
-Stack Swarm via Portainer com `docker-stack.yml`. Variáveis: `EDITORIA_IMAGE`,
-`OPENROUTER_API_KEY`, `IMAGE_PROVIDER`, `REDIS_URL`, `SUPABASE_URL`,
-`SUPABASE_SERVICE_ROLE_KEY`. Antes do primeiro deploy, aplicar a migration
-`supabase/migrations/20260707120000_content_prompts.sql` no projeto Supabase do produto
-(cria tabela, view, bucket e seeds dos prompts).
+Stack Swarm via Portainer com `docker-stack.yml`; runbook completo em `docs/DEPLOY.md`
+(DNS, migration, registry GHCR, variáveis, verificação, rollback, troubleshooting).
+Armadilha conhecida: o HEALTHCHECK do Dockerfile exige `"ok":true` de `/content/health` —
+Redis/Supabase mal configurados deixam o container unhealthy e o Swarm reinicia em loop.
 
 ## Backlog aprovado (não implementar sem pedir)
 

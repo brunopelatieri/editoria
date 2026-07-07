@@ -138,12 +138,10 @@ curl -X POST localhost:8110/content/approve-image -d '{"thread_id": "<id>"}'
 
 Produção em `https://editoria.brunogoulart.com.br` (Docker Swarm, rede `bru`, porta interna
 8110; Traefik emite o certificado). Stack no Portainer com [`docker-stack.yml`](docker-stack.yml);
-variáveis: `EDITORIA_IMAGE`, `OPENROUTER_API_KEY`, `IMAGE_PROVIDER`, `REDIS_URL`,
-`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+imagem publicada no GHCR pelo CI a cada push na `main`.
 
-Antes do primeiro deploy: aplicar
-[`supabase/migrations/20260707120000_content_prompts.sql`](supabase/migrations/20260707120000_content_prompts.sql)
-(cria tabela de prompts, view, bucket `content-images` e seeds).
+**Runbook completo** (DNS → migration Supabase → registry → stack → verificação →
+atualização/rollback → troubleshooting): [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## 🗺️ Roadmap
 
