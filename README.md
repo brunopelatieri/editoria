@@ -26,8 +26,7 @@ controle de qualidade: ninguém quer um post errado publicado em nome da empresa
 
 **EditorIA** é o motor de conteúdo que resolve isso: gera artigos de blog e posts por rede
 social com regras editoriais de redação profissional, na voz de cada marca — e **nada é
-publicado sem um humano aprovar**. É o segundo produto da família **DiretorIA**, e roda em
-produção na mesma infraestrutura do primeiro.
+publicado sem um humano aprovar**.
 
 ## ⚙️ Como funciona
 
@@ -155,8 +154,8 @@ Antes do primeiro deploy: aplicar
 
 ## 👤 Autor
 
-**Bruno Goulart** — construindo a família **DiretorIA**: agentes de IA que tocam a operação
-de pequenos negócios (direção, editoria e o que vier).
+**Bruno Goulart** — construindo agentes de IA que tocam a operação de pequenos negócios.
 
+[![Bio](https://img.shields.io/badge/🌐_Bio-bio.brunogoulart.com.br-0D9488)](https://bio.brunogoulart.com.br/)
 [![GitHub](https://img.shields.io/badge/GitHub-brunopelatieri-181717?logo=github)](https://github.com/brunopelatieri)
 [![Email](https://img.shields.io/badge/Email-brunopelatieri%40gmail.com-EA4335?logo=gmail&logoColor=white)](mailto:brunopelatieri@gmail.com)
