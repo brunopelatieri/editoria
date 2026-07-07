@@ -71,6 +71,61 @@ flowchart LR
 - **Escopo fechado por design** — 5 redes, 2 providers de imagem, 1 grafo. Feature nova é
   decisão de produto, não pull request espontâneo.
 
+## 🧬 Sistema de prompts
+
+Os prompts são **dados, não código**: vivem na tabela `content_prompts` do Supabase
+(acesso exclusivo via service role — RLS habilitado sem policies), escritos em **XML** e
+compostos em runtime em 3 camadas:
+
+```
+┌─────────────────────────────────────────────┐
+│ 1. master     — regras do motor (por agente)│  imutável, igual p/ todos os clientes
+├─────────────────────────────────────────────┤
+│ 2. persona    — tom do segmento comercial   │  restaurante | hotel | agencia | generico
+├─────────────────────────────────────────────┤
+│ 3. brand_voice — voz do cliente             │  chega no request, em runtime
+└─────────────────────────────────────────────┘
+        ↓ build_system_prompt() concatena e injeta <idioma_saida>
+```
+
+### Camada 1 — masters (um por agente)
+
+| Prompt | Regras que impõe |
+|---|---|
+| `blog_master` | Artigo de 1.000–1.500 palavras (sweet spot para leitura de 5–8 min); um H2 a cada 150–300 palavras — quem lê só os títulos entende o argumento; parágrafos de 2–4 linhas, uma ideia por parágrafo; **pirâmide invertida** (conclusão e número principal no início); intro e conclusão autossuficientes; ajuste por público (CEO/investidor quer número cedo; dev aceita texto longo se houver código ou tabela; recrutador lê só intro + conclusão); saída em Markdown puro, sem preâmbulo |
+| `social_master` | Respeito **rigoroso** ao `char_limit` da rede (280 duro no X); `char_ideal` como alvo, não o teto; hashtags na quantidade da spec, minúsculas, sem spam; tom da rede combinado com persona e brand_voice; gancho na primeira linha; 1 CTA único; para TikTok, roteiro (gancho 3s → desenvolvimento → CTA) além da legenda |
+| `image_master` | Transforma o texto aprovado em **um** prompt de imagem em inglês: assunto, composição, iluminação, paleta e estilo; coerente com a mensagem central (não literal); **proibido** texto, letras, logos e marcas d'água; sem rostos identificáveis nem marcas registradas; composição respeitando o `aspect_ratio`; estética brand-safe |
+
+### Camada 2 — personas (uma por segmento)
+
+| Segmento | Tom | Evita |
+|---|---|---|
+| `restaurante` | Acolhedor e sensorial — comida como experiência (aroma, textura, ponto, sazonalidade) | "Melhor da cidade", preço como argumento principal |
+| `hotel` | Aspiracional — vende a estadia, não o quarto (vista, café da manhã, pôr do sol, spa) | Lista fria de amenidades, tom de OTA/agregador |
+| `agencia` | Autoridade com prova — cases com números, antes/depois, processo | Buzzwords sem substância, autopromoção sem prova |
+| `generico` | Profissional, claro, segue só o brief — **fallback** para segmento sem persona | Clichês de marketing, promessas absolutas |
+
+### Camada 3 — brand_voice
+
+String livre por cliente, enviada no campo `brand_voice` de cada request e envolvida em
+`<brand_voice>` na composição. Não é persistida (a camada `brand` na tabela está no roadmap).
+
+### Versionamento e operação
+
+- **Append-only**: evoluir um prompt é `INSERT` com `version + 1` — o `raw_xml` antigo
+  nunca é alterado. A view `content_prompts_latest` resolve a versão ativa mais recente;
+  rollback é desativar a versão nova.
+- **Cache**: o serviço lê os prompts com cache em memória de 5 min (`fetch_prompt`) —
+  mudança na tabela entra em produção em até 5 min, sem deploy.
+- **Seeds**: os 7 prompts (3 masters + 4 personas) nascem com a migration
+  [`supabase/migrations/20260707120000_content_prompts.sql`](supabase/migrations/20260707120000_content_prompts.sql).
+
+```sql
+-- exemplo: nova versão do blog_master (nunca UPDATE no raw_xml antigo)
+insert into content_prompts (scope, prompt_key, segment, raw_xml, version, notes)
+values ('master', 'blog_master', null, $XML$ <prompt ...> $XML$, 2, 'ajuste na regra X');
+```
+
 ## 🌐 Ecossistema
 
 O EditorIA é o motor; publicação e telas vivem em serviços dedicados:
