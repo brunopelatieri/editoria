@@ -1,0 +1,10 @@
+# Runtime da imagem Docker (content API). Mantido alinhado a requirements-local.txt.
+fastapi
+uvicorn
+python-dotenv
+httpx
+redis
+openai
+langchain-openai
+langgraph
+supabase

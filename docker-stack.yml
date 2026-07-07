@@ -1,0 +1,32 @@
+services:
+  editoria-langgraph:
+    image: ${EDITORIA_IMAGE:-seuusuario/editoria-langgraph:latest}
+    networks:
+      - bru
+    environment:
+      - ENV=production
+      - PORT=8110
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - IMAGE_PROVIDER=${IMAGE_PROVIDER:-nano_banana}
+      - REDIS_URL=${REDIS_URL}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - LANGSMITH_API_KEY=${LANGSMITH_API_KEY}
+      - LANGSMITH_TRACING=${LANGSMITH_TRACING:-false}
+    deploy:
+      replicas: 1
+      labels:
+        - traefik.enable=true
+        - traefik.swarm.network=bru
+        - traefik.http.routers.editoria.rule=Host(`editoria.brunogoulart.com.br`)
+        - traefik.http.routers.editoria.entrypoints=websecure
+        - traefik.http.routers.editoria.tls.certresolver=le
+        - traefik.http.services.editoria.loadbalancer.server.port=8110
+      restart_policy:
+        condition: on-failure
+
+networks:
+  bru:
+    external: true

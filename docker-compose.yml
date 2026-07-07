@@ -1,0 +1,10 @@
+services:
+  editoria-langgraph:
+    build: .
+    ports:
+      - "8110:8110"
+    env_file:
+      - .env.local
+    environment:
+      - ENV=local
+      - PORT=8110

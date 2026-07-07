@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.env
+.env.local
+.env.*.local
+.git/
+.gitignore
+README*.md
+MIGRATION_PROMPT.md
+docker-compose.yml
+docker-stack.yml
+supabase/
