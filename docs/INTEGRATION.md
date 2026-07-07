@@ -53,12 +53,16 @@ Valores possíveis de `status`:
 |---|---|
 | `target` | `blog`, `facebook`, `instagram`, `x`, `linkedin`, `tiktok` |
 | `image_mode` | `generate`, `describe`, `attach`, `none` |
-| `image_provider` | `gpt_image` (OpenAI gpt-image-1), `nano_banana` (Gemini 2.5 Flash Image) |
+| `image_provider` | `gpt_image` (openai/gpt-image-1), `nano_banana` (google/gemini-2.5-flash-image) — ambos gerados via OpenRouter Unified Image API |
 | `segment` | `restaurante`, `hotel`, `agencia` — qualquer outro valor cai no fallback `generico` |
 | `language` | BCP-47 livre; default `pt-BR` |
 
 Aspect ratio default por rede (usado se `aspect_ratio` não vier no request):
 blog/facebook/instagram `4:5` · x/linkedin `16:9` · tiktok `9:16`.
+
+> **Limitação conhecida:** o `nano_banana` honra o `aspect_ratio`; o `gpt_image` não expõe
+> controle de dimensão via OpenRouter e gera no tamanho default do modelo (o campo
+> `aspect_ratio` continua indo no payload final para o consumidor tratar o crop, se preciso).
 
 Modos de imagem:
 

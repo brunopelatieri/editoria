@@ -7,8 +7,6 @@ services:
       - ENV=production
       - PORT=8110
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
-      - OPENAI_API_KEY=${OPENAI_API_KEY}
-      - GEMINI_API_KEY=${GEMINI_API_KEY}
       - IMAGE_PROVIDER=${IMAGE_PROVIDER:-nano_banana}
       - REDIS_URL=${REDIS_URL}
       - SUPABASE_URL=${SUPABASE_URL}

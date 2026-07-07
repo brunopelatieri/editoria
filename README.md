@@ -36,7 +36,7 @@ GET  /content/health       → Redis + Supabase
 - `persona` — por segmento (restaurante, hotel, agencia, generico como fallback)
 - `brand_voice` — vem no request, por cliente
 
-**Imagem:** switch via `IMAGE_PROVIDER` (`gpt_image` | `nano_banana`) ou por request. Midjourney foi descartado (sem API oficial). Aspect ratios por rede: blog/instagram/facebook 4:5, linkedin/x 16:9, tiktok 9:16.
+**Imagem:** toda geração passa **obrigatoriamente pelo OpenRouter** (Unified Image API, `POST /api/v1/images`), com a mesma `OPENROUTER_API_KEY` do texto. Switch via `IMAGE_PROVIDER` (`gpt_image` → `openai/gpt-image-1` | `nano_banana` → `google/gemini-2.5-flash-image`) ou por request. Midjourney foi descartado (sem API oficial). Aspect ratios por rede: blog/instagram/facebook 4:5, linkedin/x 16:9, tiktok 9:16 — honrados pelo `nano_banana`; o `gpt-image-1` não expõe controle de dimensão via OpenRouter e gera no tamanho default do modelo.
 
 ## Rodar local
 
@@ -55,7 +55,7 @@ docker build -t seuusuario/editoria-langgraph:latest .
 docker push seuusuario/editoria-langgraph:latest
 ```
 
-No Portainer, stack com `docker-stack.yml`; variáveis: `EDITORIA_IMAGE`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `IMAGE_PROVIDER`, `REDIS_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+No Portainer, stack com `docker-stack.yml`; variáveis: `EDITORIA_IMAGE`, `OPENROUTER_API_KEY`, `IMAGE_PROVIDER`, `REDIS_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
 Antes do primeiro deploy: aplicar `supabase/migrations/20260707120000_content_prompts.sql` no projeto Supabase (cria tabela, view, bucket `content-images` e seeds dos prompts).
 

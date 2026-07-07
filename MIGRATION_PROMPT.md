@@ -31,9 +31,13 @@ Encrypt cuidam do certificado).
    - `image_agent` — 3 modos: `generate` (constrói prompt em inglês → gera imagem → sobe para
      Supabase Storage bucket `content-images`), `describe` (LLM multimodal lê a imagem da URL e
      enriquece o brief), `attach` (só vincula a URL ao payload final).
-2. **Providers de imagem (fechado):** `gpt_image` (OpenAI gpt-image-1) e `nano_banana`
-   (Gemini `gemini-2.5-flash-image`). **Midjourney foi descartado** — não tem API oficial.
-   Switch via env `IMAGE_PROVIDER` ou campo `image_provider` do request.
+2. **Providers de imagem (fechado):** `gpt_image` (`openai/gpt-image-1`) e `nano_banana`
+   (`google/gemini-2.5-flash-image`), **ambos obrigatoriamente via OpenRouter Unified Image
+   API** (`POST /api/v1/images`, mesma `OPENROUTER_API_KEY` do texto — decisão 07/07/2026;
+   `OPENAI_API_KEY` e `GEMINI_API_KEY` foram eliminadas). **Midjourney foi descartado** — não
+   tem API oficial. Switch via env `IMAGE_PROVIDER` ou campo `image_provider` do request.
+   Limitação: `gpt-image-1` não expõe controle de dimensão via OpenRouter (gera no tamanho
+   default); `nano_banana` honra o `aspect_ratio`.
 3. **Human-in-the-loop por fases via REST** (estado da sessão em Redis, TTL 48h):
    `start → awaiting_text_approval → approve-text → awaiting_image_approval → approve-image →
    ready_to_publish`, com `revise` e `revise-image` para regenerar com feedback.
@@ -70,8 +74,8 @@ Encrypt cuidam do certificado).
    (`ghcr.io/<owner>/editoria-langgraph`), espelhando o padrão do serviço irmão.
 5. Deploy: build/push da imagem, stack no Portainer com `docker-stack.yml`
    (host `editoria.brunogoulart.com.br`, rede externa `bru`, porta 8110). Variáveis obrigatórias:
-   `EDITORIA_IMAGE`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`,
-   `IMAGE_PROVIDER`, `REDIS_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
+   `EDITORIA_IMAGE`, `OPENROUTER_API_KEY`, `IMAGE_PROVIDER`, `REDIS_URL`, `SUPABASE_URL`,
+   `SUPABASE_SERVICE_ROLE_KEY`.
 6. Testar o fluxo completo via curl/HTTPie: start (blog e social), revise, approve-text com
    `image_mode=generate` nos dois providers, revise-image, approve-image, result.
 7. Criar documentação de contrato de integração (`docs/INTEGRATION.md`) para o bizu-hub e o n8n:
